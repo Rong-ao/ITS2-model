@@ -124,6 +124,41 @@ This creates a **hybrid human-AI workflow** instead of forced overconfident clas
 - Token vocabulary: `A, C, G, T, N, [PAD], [CLS]`.
 - `[CLS]` representation feeds species classification head.
 
+
+### 6.1.1 Detailed architecture specification
+To ensure reproducibility and interpretability, the proposed model architecture is explicitly defined as follows.
+
+**Input and tokenization**
+- Raw ITS2 sequence `x = (b_1, ..., b_L)` where each base `b_i \in {A,C,G,T,N}`.
+- Add sequence-level classification token `[CLS]` at the start.
+- Final token stream length is `L+1`, then padded/truncated to `L_max`.
+
+**Data embedding layer**
+- Token embedding matrix `E_tok \in R^{|V| \times d_model}` where `|V|=7` (`A,C,G,T,N,[PAD],[CLS]`).
+- Positional embedding matrix `E_pos \in R^{L_max \times d_model}` (learned, absolute positions).
+- Embedded input for position `t`: `h_t^0 = E_tok(token_t) + E_pos(t)`.
+- Optional embedding dropout applied after summation.
+
+**Encoder composition (Transformer stack)**
+- `N` repeated encoder blocks.
+- Each block: Multi-Head Self-Attention (MHSA) -> residual + layer norm -> feed-forward network (FFN) -> residual + layer norm.
+- FFN dimensions: `d_model -> d_ff -> d_model` with nonlinearity (e.g., GELU/ReLU).
+- Attention mask hides `[PAD]` tokens to prevent padding leakage.
+
+**Sequence representation and prediction head**
+- Use final hidden state of `[CLS]` token: `z = h_[CLS]^N` as global sequence representation.
+- Classification head: `LayerNorm(z) -> Dropout -> Linear(d_model, C)` where `C` is number of species.
+- Logits `o \in R^C`; class probability via softmax: `p(y=c|x)=exp(o_c)/sum_j exp(o_j)`.
+- Prediction: `argmax_c p(y=c|x)`; uncertainty handling via threshold `max_c p(y=c|x) < tau` => abstain/review.
+
+**Default starter hyperparameters (for benchmark baseline)**
+- `d_model=128`, `N=3` encoder layers, `nhead=4`, `d_ff=256`, `dropout=0.1`, `L_max=256`.
+- These are baseline values for comparability; final values selected via validation.
+
+**Computational notes**
+- Time complexity per layer scales approximately as `O(L_max^2 * d_model)` for full attention.
+- For very long loci or multi-locus extension, evaluate efficient attention variants.
+
 ### 6.2 Training design
 - Optimizer: AdamW.
 - LR schedule: warmup + cosine decay.
