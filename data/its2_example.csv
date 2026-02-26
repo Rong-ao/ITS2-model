@@ -1,0 +1,13 @@
+sequence,species
+ATGCGTACGTTAGC,Arabidopsis_thaliana
+ATGCGTACGTTAGT,Arabidopsis_thaliana
+ATGCGTACGCTAGC,Arabidopsis_thaliana
+CTTACGGTACCAAA,Oryza_sativa
+CTTACGGTACCCAA,Oryza_sativa
+CTTACGGTACCGAA,Oryza_sativa
+GGGTTACCAATGTA,Zea_mays
+GGGTTACCAATGTT,Zea_mays
+GGGTTACCAATATA,Zea_mays
+TTAACCGGATCCGA,Solanum_lycopersicum
+TTAACCGGATCCGG,Solanum_lycopersicum
+TTAACCGGATTCGA,Solanum_lycopersicum
